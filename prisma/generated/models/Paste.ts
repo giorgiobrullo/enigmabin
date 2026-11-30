@@ -161,7 +161,7 @@ export type PasteGroupByOutputType = {
   _max: PasteMaxAggregateOutputType | null
 }
 
-type GetPasteGroupByPayload<T extends PasteGroupByArgs> = Prisma.PrismaPromise<
+export type GetPasteGroupByPayload<T extends PasteGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PasteGroupByOutputType, T['by']> &
       {
@@ -992,6 +992,11 @@ export type PasteFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Skip the first `n` Pastes.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Pastes.
+   */
   distinct?: Prisma.PasteScalarFieldEnum | Prisma.PasteScalarFieldEnum[]
 }
 

@@ -17,18 +17,26 @@ import type * as Prisma from "./prismaNamespace"
 
 const config: runtime.GetPrismaClientConfig = {
   "previewFeatures": [],
-  "clientVersion": "7.2.0",
-  "engineVersion": "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3",
+  "clientVersion": "7.10.1",
+  "engineVersion": "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8",
   "activeProvider": "postgresql",
   "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"./generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel Paste {\n  id        String    @id\n  encrypted Json?\n  burnToken String?\n  burnKey   String? // Public key for verified burn-on-read (base64)\n  expiresAt DateTime?\n  createdAt DateTime  @default(now())\n\n  @@index([expiresAt])\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
     "types": {}
+  },
+  "parameterizationSchema": {
+    "strings": [],
+    "graph": ""
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Paste\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"encrypted\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"burnToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"burnKey\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Paste\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"encrypted\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"burnToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"burnKey\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null,\"schema\":null}},\"enums\":{},\"types\":{}}")
+config.parameterizationSchema = {
+  strings: JSON.parse("[\"where\",\"Paste.findUnique\",\"Paste.findUniqueOrThrow\",\"orderBy\",\"cursor\",\"Paste.findFirst\",\"Paste.findFirstOrThrow\",\"Paste.findMany\",\"data\",\"Paste.createOne\",\"Paste.createMany\",\"Paste.createManyAndReturn\",\"Paste.updateOne\",\"Paste.updateMany\",\"Paste.updateManyAndReturn\",\"create\",\"update\",\"Paste.upsertOne\",\"Paste.deleteOne\",\"Paste.deleteMany\",\"having\",\"_count\",\"_min\",\"_max\",\"Paste.groupBy\",\"Paste.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"encrypted\",\"burnToken\",\"burnKey\",\"expiresAt\",\"createdAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"string_contains\",\"string_starts_with\",\"string_ends_with\",\"array_starts_with\",\"array_ends_with\",\"array_contains\",\"set\"]"),
+  graph: "OAkQCRoAACsAMBsAAAQAEBwAACsAMB0BAAAAAR4AAC0AIB8BAC4AISABAC4AISFAAC8AISJAADAAIQEAAAABACABAAAAAQAgCRoAACsAMBsAAAQAEBwAACsAMB0BACwAIR4AAC0AIB8BAC4AISABAC4AISFAAC8AISJAADAAIQQeAAAxACAfAAAxACAgAAAxACAhAAAxACADAAAABAAgAwAABQAwBAAAAQAgAwAAAAQAIAMAAAUAMAQAAAEAIAMAAAAEACADAAAFADAEAAABACAGHQEAAAABHoAAAAABHwEAAAABIAEAAAABIUAAAAABIkAAAAABAQgAAAkAIAYdAQAAAAEegAAAAAEfAQAAAAEgAQAAAAEhQAAAAAEiQAAAAAEBCAAACwAwAQgAAAsAMAYdAQA1ACEegAAAAAEfAQA2ACEgAQA2ACEhQAA3ACEiQAA4ACECAAAAAQAgCAAADgAgBh0BADUAIR6AAAAAAR8BADYAISABADYAISFAADcAISJAADgAIQIAAAAEACAIAAAQACACAAAABAAgCAAAEAAgAwAAAAEAIA8AAAkAIBAAAA4AIAEAAAABACABAAAABAAgBxUAADIAIBYAADQAIBcAADMAIB4AADEAIB8AADEAICAAADEAICEAADEAIAkaAAAaADAbAAAXABAcAAAaADAdAQAbACEeAAAcACAfAQAdACEgAQAdACEhQAAeACEiQAAfACEDAAAABAAgAwAAFgAwFAAAFwAgAwAAAAQAIAMAAAUAMAQAAAEAIAkaAAAaADAbAAAXABAcAAAaADAdAQAbACEeAAAcACAfAQAdACEgAQAdACEhQAAeACEiQAAfACEOFQAAIQAgFgAAKgAgFwAAKgAgIwEAAAABJAEAAAAEJQEAAAAEJgEAAAABJwEAAAABKAEAAAABKQEAAAABKgEAKQAhKwEAAAABLAEAAAABLQEAAAABDxUAACQAIBYAACgAIBcAACgAICOAAAAAASaAAAAAASeAAAAAASiAAAAAASmAAAAAASqAAAAAAS4BAAAAAS8BAAAAATABAAAAATGAAAAAATKAAAAAATOAAAAAAQ4VAAAkACAWAAAnACAXAAAnACAjAQAAAAEkAQAAAAUlAQAAAAUmAQAAAAEnAQAAAAEoAQAAAAEpAQAAAAEqAQAmACErAQAAAAEsAQAAAAEtAQAAAAELFQAAJAAgFgAAJQAgFwAAJQAgI0AAAAABJEAAAAAFJUAAAAAFJkAAAAABJ0AAAAABKEAAAAABKUAAAAABKkAAIwAhCxUAACEAIBYAACIAIBcAACIAICNAAAAAASRAAAAABCVAAAAABCZAAAAAASdAAAAAAShAAAAAASlAAAAAASpAACAAIQsVAAAhACAWAAAiACAXAAAiACAjQAAAAAEkQAAAAAQlQAAAAAQmQAAAAAEnQAAAAAEoQAAAAAEpQAAAAAEqQAAgACEIIwIAAAABJAIAAAAEJQIAAAAEJgIAAAABJwIAAAABKAIAAAABKQIAAAABKgIAIQAhCCNAAAAAASRAAAAABCVAAAAABCZAAAAAASdAAAAAAShAAAAAASlAAAAAASpAACIAIQsVAAAkACAWAAAlACAXAAAlACAjQAAAAAEkQAAAAAUlQAAAAAUmQAAAAAEnQAAAAAEoQAAAAAEpQAAAAAEqQAAjACEIIwIAAAABJAIAAAAFJQIAAAAFJgIAAAABJwIAAAABKAIAAAABKQIAAAABKgIAJAAhCCNAAAAAASRAAAAABSVAAAAABSZAAAAAASdAAAAAAShAAAAAASlAAAAAASpAACUAIQ4VAAAkACAWAAAnACAXAAAnACAjAQAAAAEkAQAAAAUlAQAAAAUmAQAAAAEnAQAAAAEoAQAAAAEpAQAAAAEqAQAmACErAQAAAAEsAQAAAAEtAQAAAAELIwEAAAABJAEAAAAFJQEAAAAFJgEAAAABJwEAAAABKAEAAAABKQEAAAABKgEAJwAhKwEAAAABLAEAAAABLQEAAAABDCOAAAAAASaAAAAAASeAAAAAASiAAAAAASmAAAAAASqAAAAAAS4BAAAAAS8BAAAAATABAAAAATGAAAAAATKAAAAAATOAAAAAAQ4VAAAhACAWAAAqACAXAAAqACAjAQAAAAEkAQAAAAQlAQAAAAQmAQAAAAEnAQAAAAEoAQAAAAEpAQAAAAEqAQApACErAQAAAAEsAQAAAAEtAQAAAAELIwEAAAABJAEAAAAEJQEAAAAEJgEAAAABJwEAAAABKAEAAAABKQEAAAABKgEAKgAhKwEAAAABLAEAAAABLQEAAAABCRoAACsAMBsAAAQAEBwAACsAMB0BACwAIR4AAC0AIB8BAC4AISABAC4AISFAAC8AISJAADAAIQsjAQAAAAEkAQAAAAQlAQAAAAQmAQAAAAEnAQAAAAEoAQAAAAEpAQAAAAEqAQAqACErAQAAAAEsAQAAAAEtAQAAAAEMI4AAAAABJoAAAAABJ4AAAAABKIAAAAABKYAAAAABKoAAAAABLgEAAAABLwEAAAABMAEAAAABMYAAAAABMoAAAAABM4AAAAABCyMBAAAAASQBAAAABSUBAAAABSYBAAAAAScBAAAAASgBAAAAASkBAAAAASoBACcAISsBAAAAASwBAAAAAS0BAAAAAQgjQAAAAAEkQAAAAAUlQAAAAAUmQAAAAAEnQAAAAAEoQAAAAAEpQAAAAAEqQAAlACEII0AAAAABJEAAAAAEJUAAAAAEJkAAAAABJ0AAAAABKEAAAAABKUAAAAABKkAAIgAhAAAAAAE0AQAAAAEBNAEAAAABATRAAAAAAQE0QAAAAAEAAAAAAxUABhYABxcACAAAAAMVAAYWAAcXAAgBAgECAwEFBgEGBwEHCAEJCgEKDAILDQMMDwENEQIOEgQREwESFAETFQIYGAUZGQk"
+}
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
   const { Buffer } = await import('node:buffer')
@@ -37,12 +45,14 @@ async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Modul
 }
 
 config.compilerWasm = {
-  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_bg.postgresql.mjs"),
+  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_fast_bg.postgresql.mjs"),
 
   getQueryCompilerWasmModule: async () => {
-    const { wasm } = await import("@prisma/client/runtime/query_compiler_bg.postgresql.wasm-base64.mjs")
+    const { wasm } = await import("@prisma/client/runtime/query_compiler_fast_bg.postgresql.wasm-base64.mjs")
     return await decodeBase64AsWasm(wasm)
-  }
+  },
+
+  importName: "./query_compiler_fast_bg.js"
 }
 
 
@@ -57,7 +67,9 @@ export interface PrismaClientConstructor {
    * Type-safe database client for TypeScript
    * @example
    * ```
-   * const prisma = new PrismaClient()
+   * const prisma = new PrismaClient({
+   *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+   * })
    * // Fetch zero or more Pastes
    * const pastes = await prisma.paste.findMany()
    * ```
@@ -70,7 +82,7 @@ export interface PrismaClientConstructor {
     LogOpts extends LogOptions<Options> = LogOptions<Options>,
     OmitOpts extends Prisma.PrismaClientOptions['omit'] = Options extends { omit: infer U } ? U : Prisma.PrismaClientOptions['omit'],
     ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs
-  >(options: Prisma.Subset<Options, Prisma.PrismaClientOptions> ): PrismaClient<LogOpts, OmitOpts, ExtArgs>
+  >(options: Prisma.PrismaClientConstructorArgs<Options>): PrismaClient<LogOpts, OmitOpts, ExtArgs>
 }
 
 /**
@@ -79,7 +91,9 @@ export interface PrismaClientConstructor {
  * Type-safe database client for TypeScript
  * @example
  * ```
- * const prisma = new PrismaClient()
+ * const prisma = new PrismaClient({
+ *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+ * })
  * // Fetch zero or more Pastes
  * const pastes = await prisma.paste.findMany()
  * ```
@@ -89,7 +103,7 @@ export interface PrismaClientConstructor {
 
 export interface PrismaClient<
   in LogOpts extends Prisma.LogLevel = never,
-  in out OmitOpts extends Prisma.PrismaClientOptions['omit'] = undefined,
+  in out OmitOpts extends Prisma.PrismaClientOptions['omit'] = Prisma.PrismaClientOptions['omit'],
   in out ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs
 > {
   [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['other'] }
@@ -164,9 +178,9 @@ export interface PrismaClient<
    * ])
    * ```
    * 
-   * Read more in our [docs](https://www.prisma.io/docs/concepts/components/prisma-client/transactions).
+   * Read more in our [docs](https://www.prisma.io/docs/orm/prisma-client/queries/transactions).
    */
-  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { isolationLevel?: Prisma.TransactionIsolationLevel }): runtime.Types.Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
+  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): runtime.Types.Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
 
   $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => runtime.Types.Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): runtime.Types.Utils.JsPromise<R>
 
