@@ -30,6 +30,19 @@
             }
         };
 
+        // We only ship the generic editor worker, so turn off the JS/TS language service
+        // (IntelliSense, diagnostics, inlay hints...). It would otherwise request its own
+        // TypeScript worker and fail with "Missing requestHandler". Syntax highlighting is
+        // separate (Monarch tokenizer) and keeps working.
+        const noLanguageService = {
+            completionItems: false, hovers: false, documentSymbols: false, definitions: false,
+            references: false, documentHighlights: false, rename: false, diagnostics: false,
+            documentRangeFormattingEdits: false, signatureHelp: false, onTypeFormattingEdits: false,
+            codeActions: false, inlayHints: false
+        };
+        monaco.typescript.javascriptDefaults.setModeConfiguration(noLanguageService);
+        monaco.typescript.typescriptDefaults.setModeConfiguration(noLanguageService);
+
         editor = monaco.editor.create(editorElement, {
             value,
             language,
