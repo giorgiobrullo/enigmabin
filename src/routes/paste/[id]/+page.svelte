@@ -28,7 +28,7 @@
 		if (decryptedContent) {
 			await navigator.clipboard.writeText(decryptedContent.content);
 			copied = true;
-			setTimeout(() => copied = false, 2000);
+			setTimeout(() => (copied = false), 2000);
 		}
 	}
 
@@ -40,7 +40,7 @@
 		await _sodium.ready;
 		const sodium = _sodium;
 		const combinedKey = sodium.from_base64(decryptionKeyBase64);
-		const publicKey = combinedKey.slice(-32);  // Last 32 bytes
+		const publicKey = combinedKey.slice(-32); // Last 32 bytes
 		return sodium.to_base64(publicKey);
 	}
 
@@ -140,16 +140,18 @@
 </script>
 
 <div class="container py-8 md:py-12">
-	<div class="max-w-4xl mx-auto">
+	<div class="mx-auto max-w-4xl">
 		{#if loading}
-			<div class="flex items-center justify-center h-[400px] rounded-lg border bg-muted/20">
+			<div class="bg-muted/20 flex h-[400px] items-center justify-center rounded-lg border">
 				<p class="text-muted-foreground">Decrypting...</p>
 			</div>
 		{:else if error}
-			<div class="flex flex-col items-center justify-center h-[400px] rounded-lg border bg-destructive/5 text-center p-6">
-				<p class="text-destructive font-medium mb-2">{error}</p>
+			<div
+				class="bg-destructive/5 flex h-[400px] flex-col items-center justify-center rounded-lg border p-6 text-center"
+			>
+				<p class="text-destructive mb-2 font-medium">{error}</p>
 				{#if error.includes('not found')}
-					<p class="text-sm text-muted-foreground">This paste may have expired or been deleted.</p>
+					<p class="text-muted-foreground text-sm">This paste may have expired or been deleted.</p>
 				{/if}
 			</div>
 		{:else if decryptedContent}
@@ -158,20 +160,22 @@
 					<h1 class="text-xl font-semibold">Encrypted paste</h1>
 					<Button variant="outline" size="sm" onclick={copyContent}>
 						{#if copied}
-							<Check class="h-4 w-4 mr-2" />
+							<Check class="mr-2 h-4 w-4" />
 							Copied
 						{:else}
-							<Copy class="h-4 w-4 mr-2" />
+							<Copy class="mr-2 h-4 w-4" />
 							Copy
 						{/if}
 					</Button>
 				</div>
 
-				<div class="h-[500px] rounded-lg border overflow-hidden">
+				<div class="h-[500px] overflow-hidden rounded-lg border">
 					<MonacoEditor value={decryptedContent.content} readOnly={true} />
 				</div>
 
-				<div class="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+				<div
+					class="text-muted-foreground flex flex-wrap items-center justify-between gap-4 text-sm"
+				>
 					<div class="flex flex-wrap gap-4">
 						{#if data.createdAt}
 							<span>Created {new Date(data.createdAt).toLocaleDateString()}</span>
@@ -182,7 +186,9 @@
 					</div>
 
 					{#if burned || decryptedContent.burnToken}
-						<div class="px-3 py-1.5 rounded-md bg-destructive/10 text-destructive text-sm font-medium">
+						<div
+							class="bg-destructive/10 text-destructive rounded-md px-3 py-1.5 text-sm font-medium"
+						>
 							This paste has been deleted
 						</div>
 					{/if}

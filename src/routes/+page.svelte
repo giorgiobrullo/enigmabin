@@ -8,10 +8,34 @@
 
 	// Word list for generating random content
 	const words = [
-		'password', 'secret', 'token', 'apikey', 'database', 'connection', 'string',
-		'private', 'credential', 'auth', 'bearer', 'session', 'cookie', 'jwt',
-		'encryption', 'decrypt', 'hash', 'salt', 'key', 'certificate', 'ssl',
-		'admin', 'root', 'user', 'login', 'access', 'permission', 'role'
+		'password',
+		'secret',
+		'token',
+		'apikey',
+		'database',
+		'connection',
+		'string',
+		'private',
+		'credential',
+		'auth',
+		'bearer',
+		'session',
+		'cookie',
+		'jwt',
+		'encryption',
+		'decrypt',
+		'hash',
+		'salt',
+		'key',
+		'certificate',
+		'ssl',
+		'admin',
+		'root',
+		'user',
+		'login',
+		'access',
+		'permission',
+		'role'
 	];
 
 	const values = [
@@ -51,7 +75,7 @@
 		verified = null;
 
 		// Small delay so the encrypting state is visible
-		await new Promise(r => setTimeout(r, 400));
+		await new Promise((r) => setTimeout(r, 400));
 
 		try {
 			const output = await encrypt(plaintext, undefined, useQuantum);
@@ -83,7 +107,7 @@
 		if (!result) return;
 		await navigator.clipboard.writeText(result.decryptionKey);
 		copied = true;
-		setTimeout(() => copied = false, 2000);
+		setTimeout(() => (copied = false), 2000);
 	}
 
 	async function verifyDecryption() {
@@ -131,18 +155,18 @@
 
 <div class="container py-16 md:py-24">
 	<!-- Hero -->
-	<div class="max-w-xl mb-16 md:mb-24">
-		<h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-6">
-			Encrypted pastes.<br/>
+	<div class="mb-16 max-w-xl md:mb-24">
+		<h1 class="mb-6 text-4xl leading-tight font-bold tracking-tight md:text-5xl">
+			Encrypted pastes.<br />
 			Zero knowledge.
 		</h1>
-		<p class="text-lg text-muted-foreground mb-8 leading-relaxed">
-			Your content is encrypted in your browser before we ever see it.
-			The key lives in your URL—we only store ciphertext.
+		<p class="text-muted-foreground mb-8 text-lg leading-relaxed">
+			Your content is encrypted in your browser before we ever see it. The key lives in your URL—we
+			only store ciphertext.
 		</p>
 		<a
 			href="/new"
-			class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors"
+			class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-md px-5 py-2.5 font-medium transition-colors"
 		>
 			New paste
 			<ArrowRight class="h-4 w-4" />
@@ -151,27 +175,29 @@
 
 	<!-- Live Demo -->
 	<div class="border-t pt-12">
-		<div class="flex items-center justify-between mb-6">
+		<div class="mb-6 flex items-center justify-between">
 			<div>
 				<h2 class="text-lg font-semibold">Live demo</h2>
-				<p class="text-sm text-muted-foreground">Real encryption running in your browser right now</p>
+				<p class="text-muted-foreground text-sm">
+					Real encryption running in your browser right now
+				</p>
 			</div>
 			<div class="flex items-center gap-2">
 				<button
 					onclick={regenerate}
 					disabled={isEncrypting}
-					class="p-2 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-colors disabled:opacity-50"
+					class="border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 rounded-md border p-2 transition-colors disabled:opacity-50"
 					title="Generate new content"
 				>
-					<RotateCcw class="w-4 h-4" />
+					<RotateCcw class="h-4 w-4" />
 				</button>
 				<button
 					onclick={toggleMode}
 					disabled={isEncrypting}
-					class="text-xs font-mono px-3 py-2 rounded-md border transition-colors disabled:opacity-50
+					class="rounded-md border px-3 py-2 font-mono text-xs transition-colors disabled:opacity-50
 						{quantumMode
-							? 'border-primary text-primary bg-primary/5'
-							: 'border-border text-muted-foreground hover:text-foreground'}"
+						? 'border-primary text-primary bg-primary/5'
+						: 'border-border text-muted-foreground hover:text-foreground'}"
 				>
 					{quantumMode ? 'quantum' : 'classical'}
 				</button>
@@ -181,19 +207,21 @@
 		<div class="space-y-4">
 			<!-- Input -->
 			<div>
-				<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Input</div>
+				<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+					Input
+				</div>
 				<textarea
 					bind:value={plaintext}
 					oninput={debouncedEncrypt}
 					placeholder="Type anything here..."
-					class="w-full font-mono text-sm bg-card border rounded-lg p-4 text-foreground resize-none min-h-[72px] md:min-h-[56px] focus:outline-none focus:ring-2 focus:ring-primary/50"
+					class="bg-card text-foreground focus:ring-primary/50 min-h-[72px] w-full resize-none rounded-lg border p-4 font-mono text-sm focus:ring-2 focus:outline-none md:min-h-[56px]"
 					rows="2"
 				></textarea>
 			</div>
 
 			<!-- Arrow -->
-			<div class="flex items-center gap-3 text-muted-foreground/50 py-2">
-				<div class="flex-1 h-px bg-current"></div>
+			<div class="text-muted-foreground/50 flex items-center gap-3 py-2">
+				<div class="h-px flex-1 bg-current"></div>
 				<span class="text-xs">
 					{#if isEncrypting}
 						encrypting...
@@ -201,34 +229,44 @@
 						{quantumMode ? 'ML-KEM-1024 + X25519 → XChaCha20 ×2' : 'X25519 → XChaCha20-Poly1305'}
 					{/if}
 				</span>
-				<div class="flex-1 h-px bg-current"></div>
+				<div class="h-px flex-1 bg-current"></div>
 			</div>
 
 			{#if result}
 				<!-- Encrypted output -->
 				<div in:fade={{ duration: 150 }}>
-					<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Ciphertext</div>
-					<div class="font-mono text-xs bg-card border rounded-lg p-4 text-muted-foreground break-all max-h-[80px] overflow-hidden">
+					<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+						Ciphertext
+					</div>
+					<div
+						class="bg-card text-muted-foreground max-h-[80px] overflow-hidden rounded-lg border p-4 font-mono text-xs break-all"
+					>
 						{truncate(result.encrypted.content, 200)}
 					</div>
 				</div>
 
 				<!-- Crypto details -->
-				<div class="grid sm:grid-cols-2 gap-4" in:fade={{ duration: 150, delay: 50 }}>
+				<div class="grid gap-4 sm:grid-cols-2" in:fade={{ duration: 150, delay: 50 }}>
 					<div>
-						<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+						<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
 							{quantumMode ? 'Sealed secrets' : 'Sealed secret'}
 						</div>
-						<div class="font-mono text-xs bg-card border rounded-lg p-4 space-y-1.5">
+						<div class="bg-card space-y-1.5 rounded-lg border p-4 font-mono text-xs">
 							{#if quantumMode && result.encrypted.ciphertext1}
 								<div class="flex gap-2">
 									<span class="text-muted-foreground/60 shrink-0">quantum:</span>
-									<span class="text-muted-foreground truncate">{truncate(result.encrypted.ciphertext1, 24)}</span>
+									<span class="text-muted-foreground truncate"
+										>{truncate(result.encrypted.ciphertext1, 24)}</span
+									>
 								</div>
 							{/if}
 							<div class="flex gap-2">
-								<span class="text-muted-foreground/60 shrink-0">{quantumMode ? 'classical:' : 'sealed:'}</span>
-								<span class="text-muted-foreground truncate">{truncate(result.encrypted.ciphertext2, 24)}</span>
+								<span class="text-muted-foreground/60 shrink-0"
+									>{quantumMode ? 'classical:' : 'sealed:'}</span
+								>
+								<span class="text-muted-foreground truncate"
+									>{truncate(result.encrypted.ciphertext2, 24)}</span
+								>
 							</div>
 							{#if quantumMode && result.encrypted.nonce1}
 								<div class="flex gap-2">
@@ -237,15 +275,19 @@
 								</div>
 							{/if}
 							<div class="flex gap-2">
-								<span class="text-muted-foreground/60 shrink-0">{quantumMode ? 'nonce₂:' : 'nonce:'}</span>
+								<span class="text-muted-foreground/60 shrink-0"
+									>{quantumMode ? 'nonce₂:' : 'nonce:'}</span
+								>
 								<span class="text-muted-foreground truncate">{result.encrypted.nonce2}</span>
 							</div>
 						</div>
 					</div>
 
 					<div>
-						<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Decryption key</div>
-						<div class="font-mono text-xs bg-card border rounded-lg p-4 overflow-hidden">
+						<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+							Decryption key
+						</div>
+						<div class="bg-card overflow-hidden rounded-lg border p-4 font-mono text-xs">
 							<div class="text-primary break-all">{truncate(result.decryptionKey, 64)}</div>
 							<div class="mt-3 flex items-center justify-between">
 								<span class="text-muted-foreground/60">
@@ -254,38 +296,42 @@
 								<div class="flex gap-2">
 									<button
 										onclick={copyKey}
-										class="p-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-colors"
+										class="border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 rounded border p-1.5 transition-colors"
 										title="Copy key"
 									>
 										{#if copied}
-											<Check class="w-3 h-3 text-primary" />
+											<Check class="text-primary h-3 w-3" />
 										{:else}
-											<Copy class="w-3 h-3" />
+											<Copy class="h-3 w-3" />
 										{/if}
 									</button>
 									<button
 										onclick={verifyDecryption}
 										disabled={isVerifying}
-										class="p-1.5 rounded border transition-colors disabled:opacity-50
-											{verified?.success === true ? 'border-primary text-primary bg-primary/5' : verified?.success === false ? 'border-destructive text-destructive' : 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/20'}"
+										class="rounded border p-1.5 transition-colors disabled:opacity-50
+											{verified?.success === true
+											? 'border-primary text-primary bg-primary/5'
+											: verified?.success === false
+												? 'border-destructive text-destructive'
+												: 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/20'}"
 										title="Verify decryption"
 									>
-										<ShieldCheck class="w-3 h-3" />
+										<ShieldCheck class="h-3 w-3" />
 									</button>
 								</div>
 							</div>
 							{#if verified?.success === true}
-								<div class="mt-3 pt-3 border-t border-border/50">
-									<div class="text-xs text-primary flex items-center gap-1.5 mb-1.5">
-										<Check class="w-3 h-3" />
+								<div class="border-border/50 mt-3 border-t pt-3">
+									<div class="text-primary mb-1.5 flex items-center gap-1.5 text-xs">
+										<Check class="h-3 w-3" />
 										Decryption verified
 									</div>
-									<div class="text-muted-foreground/80 text-[10px] font-mono truncate">
+									<div class="text-muted-foreground/80 truncate font-mono text-[10px]">
 										→ {truncate(verified.content || '', 50)}
 									</div>
 								</div>
 							{:else if verified?.success === false}
-								<div class="mt-2 text-xs text-destructive">Verification failed</div>
+								<div class="text-destructive mt-2 text-xs">Verification failed</div>
 							{/if}
 						</div>
 					</div>
@@ -293,63 +339,79 @@
 
 				<!-- URL preview -->
 				<div in:fade={{ duration: 150, delay: 100 }}>
-					<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Share URL</div>
-					<div class="font-mono text-sm bg-card border rounded-lg p-4 overflow-hidden">
-						<span class="text-muted-foreground">enigmabin.com/p/</span><span class="text-foreground">demo</span><span class="text-muted-foreground">#</span><span class="text-primary">{truncate(result.decryptionKey, 20)}</span>
+					<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+						Share URL
+					</div>
+					<div class="bg-card overflow-hidden rounded-lg border p-4 font-mono text-sm">
+						<span class="text-muted-foreground">enigmabin.com/p/</span><span class="text-foreground"
+							>demo</span
+						><span class="text-muted-foreground">#</span><span class="text-primary"
+							>{truncate(result.decryptionKey, 20)}</span
+						>
 					</div>
 				</div>
 			{:else if isEncrypting}
 				<!-- Skeleton: Ciphertext -->
 				<div>
-					<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Ciphertext</div>
-					<div class="font-mono text-xs bg-card border rounded-lg p-4 max-h-[80px] overflow-hidden">
-						<div class="h-4 bg-muted rounded animate-pulse w-full"></div>
-						<div class="h-4 bg-muted rounded animate-pulse w-3/4 mt-1"></div>
+					<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+						Ciphertext
+					</div>
+					<div class="bg-card max-h-[80px] overflow-hidden rounded-lg border p-4 font-mono text-xs">
+						<div class="bg-muted h-4 w-full animate-pulse rounded"></div>
+						<div class="bg-muted mt-1 h-4 w-3/4 animate-pulse rounded"></div>
 					</div>
 				</div>
 
 				<!-- Skeleton: Crypto details -->
-				<div class="grid sm:grid-cols-2 gap-4">
+				<div class="grid gap-4 sm:grid-cols-2">
 					<div>
-						<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+						<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
 							{quantumMode ? 'Sealed secrets' : 'Sealed secret'}
 						</div>
-						<div class="font-mono text-xs bg-card border rounded-lg p-4 space-y-1.5">
+						<div class="bg-card space-y-1.5 rounded-lg border p-4 font-mono text-xs">
 							{#if quantumMode}
-								<div class="h-4 bg-muted rounded animate-pulse w-full"></div>
+								<div class="bg-muted h-4 w-full animate-pulse rounded"></div>
 							{/if}
-							<div class="h-4 bg-muted rounded animate-pulse w-5/6"></div>
+							<div class="bg-muted h-4 w-5/6 animate-pulse rounded"></div>
 							{#if quantumMode}
-								<div class="h-4 bg-muted rounded animate-pulse w-3/4"></div>
+								<div class="bg-muted h-4 w-3/4 animate-pulse rounded"></div>
 							{/if}
-							<div class="h-4 bg-muted rounded animate-pulse w-2/3"></div>
+							<div class="bg-muted h-4 w-2/3 animate-pulse rounded"></div>
 						</div>
 					</div>
 
 					<div>
-						<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Decryption key</div>
-						<div class="font-mono text-xs bg-card border rounded-lg p-4">
-							<div class="h-4 bg-muted rounded animate-pulse w-full"></div>
-							<div class="h-4 bg-muted rounded animate-pulse w-1/2 mt-2"></div>
+						<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+							Decryption key
+						</div>
+						<div class="bg-card rounded-lg border p-4 font-mono text-xs">
+							<div class="bg-muted h-4 w-full animate-pulse rounded"></div>
+							<div class="bg-muted mt-2 h-4 w-1/2 animate-pulse rounded"></div>
 						</div>
 					</div>
 				</div>
 
 				<!-- Skeleton: URL preview -->
 				<div>
-					<div class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Share URL</div>
-					<div class="font-mono text-sm bg-card border rounded-lg p-4">
-						<div class="h-5 bg-muted rounded animate-pulse w-3/4"></div>
+					<div class="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
+						Share URL
+					</div>
+					<div class="bg-card rounded-lg border p-4 font-mono text-sm">
+						<div class="bg-muted h-5 w-3/4 animate-pulse rounded"></div>
 					</div>
 				</div>
 			{/if}
 		</div>
 
 		<!-- Tech summary -->
-		<div class="mt-8 pt-6 border-t flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
-			<span><span class="text-foreground">{quantumMode ? 'ML-KEM-1024 + X25519' : 'X25519'}</span> key exchange</span>
+		<div class="text-muted-foreground mt-8 flex flex-wrap gap-x-6 gap-y-1 border-t pt-6 text-xs">
+			<span
+				><span class="text-foreground">{quantumMode ? 'ML-KEM-1024 + X25519' : 'X25519'}</span> key exchange</span
+			>
 			<span><span class="text-foreground">XChaCha20-Poly1305</span>{quantumMode ? ' ×2' : ''}</span>
-			<span><span class="text-foreground">{quantumMode ? '~4.3KB' : '88B'}</span> key in URL fragment</span>
+			<span
+				><span class="text-foreground">{quantumMode ? '~4.3KB' : '88B'}</span> key in URL fragment</span
+			>
 		</div>
 	</div>
 </div>

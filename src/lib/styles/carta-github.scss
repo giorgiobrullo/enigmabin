@@ -342,7 +342,7 @@ html.dark .carta-theme__github .shiki span {
 }
 
 // Carta tooltips - light mode
-.carta-theme__github[role="tooltip"],
+.carta-theme__github[role='tooltip'],
 .carta-tooltip {
 	background-color: $light-background !important;
 	color: $light-text !important;
@@ -353,7 +353,7 @@ html.dark .carta-theme__github .shiki span {
 }
 
 // Carta tooltips - dark mode
-html.dark .carta-theme__github[role="tooltip"],
+html.dark .carta-theme__github[role='tooltip'],
 html.dark .carta-tooltip {
 	background-color: $dark-background-secondary !important;
 	color: $dark-text !important;

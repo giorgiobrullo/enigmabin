@@ -11,30 +11,44 @@
 			(function () {
 				try {
 					var mode = localStorage.getItem('mode-watcher-mode') || 'system';
-					var light = mode === 'light' || (mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+					var light =
+						mode === 'light' ||
+						(mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
 					document.documentElement.classList.toggle('dark', !light);
 					document.documentElement.style.colorScheme = light ? 'light' : 'dark';
 				} catch (e) {}
 			})();
 		</script>
 		<title>EnigmaBin - Secure Code Sharing</title>
-		
+
 		<!-- Default SEO -->
-		<meta name="description" content="EnigmaBin - A secure, privacy-focused pastebin service with end-to-end encryption and post-quantum cryptography." />
-		<meta name="keywords" content="pastebin, encryption, privacy, security, code sharing, end-to-end encryption, post-quantum" />
+		<meta
+			name="description"
+			content="EnigmaBin - A secure, privacy-focused pastebin service with end-to-end encryption and post-quantum cryptography."
+		/>
+		<meta
+			name="keywords"
+			content="pastebin, encryption, privacy, security, code sharing, end-to-end encryption, post-quantum"
+		/>
 		<meta name="author" content="GiorgioBrux" />
-		
+
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content="%sveltekit.assets%" />
 		<meta property="og:title" content="EnigmaBin - Secure Code Sharing" />
-		<meta property="og:description" content="Share code securely with end-to-end encryption and post-quantum cryptography." />
+		<meta
+			property="og:description"
+			content="Share code securely with end-to-end encryption and post-quantum cryptography."
+		/>
 
 		<!-- Twitter -->
 		<meta property="twitter:card" content="summary" />
 		<meta property="twitter:url" content="%sveltekit.assets%" />
 		<meta property="twitter:title" content="EnigmaBin - Secure Code Sharing" />
-		<meta property="twitter:description" content="Share code securely with end-to-end encryption and post-quantum cryptography." />
+		<meta
+			property="twitter:description"
+			content="Share code securely with end-to-end encryption and post-quantum cryptography."
+		/>
 
 		%sveltekit.head%
 	</head>

@@ -40,7 +40,10 @@ export const createPasteSchema = z.object({
 	id: pasteIdSchema,
 	encrypted: encryptedSchema,
 	expiration: z
-		.union([z.enum(Object.keys(EXPIRATION_HOURS) as [keyof typeof EXPIRATION_HOURS]), z.literal('')])
+		.union([
+			z.enum(Object.keys(EXPIRATION_HOURS) as [keyof typeof EXPIRATION_HOURS]),
+			z.literal('')
+		])
 		.nullish(),
 	burnKey: key32.optional()
 });

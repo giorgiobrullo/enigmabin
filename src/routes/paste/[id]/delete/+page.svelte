@@ -42,48 +42,46 @@
 </script>
 
 <div class="container py-16 md:py-24">
-	<div class="max-w-md mx-auto">
+	<div class="mx-auto max-w-md">
 		{#if !burnToken}
-			<div class="text-center space-y-4 p-6 rounded-lg border">
-				<AlertTriangle class="h-10 w-10 text-muted-foreground mx-auto" />
+			<div class="space-y-4 rounded-lg border p-6 text-center">
+				<AlertTriangle class="text-muted-foreground mx-auto h-10 w-10" />
 				<div>
-					<h1 class="text-lg font-semibold mb-2">Invalid URL</h1>
-					<p class="text-sm text-muted-foreground">
-						This deletion URL is incomplete. Make sure you have the full URL including the part after the #.
+					<h1 class="mb-2 text-lg font-semibold">Invalid URL</h1>
+					<p class="text-muted-foreground text-sm">
+						This deletion URL is incomplete. Make sure you have the full URL including the part
+						after the #.
 					</p>
 				</div>
 			</div>
 		{:else if isDeleted}
-			<div class="text-center space-y-4 p-6 rounded-lg border">
-				<Check class="h-10 w-10 text-primary mx-auto" />
+			<div class="space-y-4 rounded-lg border p-6 text-center">
+				<Check class="text-primary mx-auto h-10 w-10" />
 				<div>
-					<h1 class="text-lg font-semibold mb-2">Paste deleted</h1>
-					<p class="text-sm text-muted-foreground">
+					<h1 class="mb-2 text-lg font-semibold">Paste deleted</h1>
+					<p class="text-muted-foreground text-sm">
 						The paste has been permanently removed from our servers.
 					</p>
 				</div>
 			</div>
 		{:else}
-			<div class="space-y-6 p-6 rounded-lg border">
+			<div class="space-y-6 rounded-lg border p-6">
 				<div class="text-center">
-					<h1 class="text-lg font-semibold mb-2">Delete paste</h1>
-					<p class="text-sm text-muted-foreground">
-						This will permanently delete paste <code class="px-1.5 py-0.5 rounded bg-muted text-xs">{$page.params.id}</code>
+					<h1 class="mb-2 text-lg font-semibold">Delete paste</h1>
+					<p class="text-muted-foreground text-sm">
+						This will permanently delete paste <code class="bg-muted rounded px-1.5 py-0.5 text-xs"
+							>{$page.params.id}</code
+						>
 					</p>
 				</div>
 
 				{#if error}
-					<div class="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
+					<div class="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
 						{error}
 					</div>
 				{/if}
 
-				<Button
-					variant="destructive"
-					disabled={isLoading}
-					onclick={handleDelete}
-					class="w-full"
-				>
+				<Button variant="destructive" disabled={isLoading} onclick={handleDelete} class="w-full">
 					{#if isLoading}
 						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
 						Deleting...

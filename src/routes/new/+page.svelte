@@ -96,10 +96,10 @@
 			await navigator.clipboard.writeText(url);
 			if (type === 'url') {
 				copiedUrl = true;
-				setTimeout(() => copiedUrl = false, 2000);
+				setTimeout(() => (copiedUrl = false), 2000);
 			} else {
 				copiedBurnUrl = true;
-				setTimeout(() => copiedBurnUrl = false, 2000);
+				setTimeout(() => (copiedBurnUrl = false), 2000);
 			}
 		} catch {
 			toast.error('Failed to copy');
@@ -129,184 +129,218 @@
 />
 
 <Tooltip.Provider>
-<div class="container py-8 md:py-12">
-	<div class="max-w-4xl mx-auto">
-		<!-- Header -->
-		<div class="mb-6">
-			<h1 class="text-2xl font-bold tracking-tight mb-1">New paste</h1>
-			<p class="text-sm text-muted-foreground">Encrypted in your browser before it leaves.</p>
-		</div>
-
-		<form
-			class="space-y-6"
-			onsubmit={(e) => {
-				e.preventDefault();
-				handleSubmit();
-			}}
-		>
-			<!-- Editor -->
-			<div class="space-y-2">
-				<!-- Mode toggle -->
-				<div class="flex items-center justify-between">
-					<div class="flex rounded-md border bg-muted/50 p-0.5">
-						<button
-							type="button"
-							onclick={() => editorMode = 'code'}
-							class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors {editorMode === 'code' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}"
-						>
-							<Code class="h-3.5 w-3.5" />
-							Code
-						</button>
-						<button
-							type="button"
-							onclick={() => editorMode = 'text'}
-							class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors {editorMode === 'text' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}"
-						>
-							<FileText class="h-3.5 w-3.5" />
-							Text
-						</button>
-					</div>
-					<p class="text-xs text-muted-foreground">{remainingSize()} remaining</p>
-				</div>
-
-				<!-- Editor area -->
-				{#if editorMode === 'code'}
-					<div class="h-[600px] rounded-lg border overflow-hidden">
-						<MonacoEditor bind:value={content} />
-					</div>
-				{:else}
-					<div class="h-[600px] rounded-lg border overflow-hidden carta-wrapper">
-						<MarkdownEditor {carta} bind:value={content} mode="tabs" theme="github" placeholder="Write your text or markdown here..." />
-					</div>
-				{/if}
+	<div class="container py-8 md:py-12">
+		<div class="mx-auto max-w-4xl">
+			<!-- Header -->
+			<div class="mb-6">
+				<h1 class="mb-1 text-2xl font-bold tracking-tight">New paste</h1>
+				<p class="text-muted-foreground text-sm">Encrypted in your browser before it leaves.</p>
 			</div>
 
-			<!-- Options -->
-			<div class="grid sm:grid-cols-2 gap-4">
-				<div class="space-y-4 p-4 rounded-lg border bg-card">
-					<div class="space-y-2">
-						<span class="text-sm font-medium">Expiration</span>
-						<Select.Root type="single" bind:value={expiration}>
-							<Select.Trigger class="w-full">{expirationTrigger}</Select.Trigger>
-							<Select.Content>
-								{#each expirationOptions as option}
-									<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
-								{/each}
-							</Select.Content>
-						</Select.Root>
-						{#if expiration === ''}
-							<p class="text-xs text-amber-600 dark:text-amber-400 flex items-start gap-1.5">
-								<AlertTriangle class="h-3 w-3 mt-0.5 shrink-0" />
-								<span>Stored indefinitely. Only deletable via deletion URL{burnOnView ? ' or burn-after-reading' : ''}.</span>
+			<form
+				class="space-y-6"
+				onsubmit={(e) => {
+					e.preventDefault();
+					handleSubmit();
+				}}
+			>
+				<!-- Editor -->
+				<div class="space-y-2">
+					<!-- Mode toggle -->
+					<div class="flex items-center justify-between">
+						<div class="bg-muted/50 flex rounded-md border p-0.5">
+							<button
+								type="button"
+								onclick={() => (editorMode = 'code')}
+								class="flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors {editorMode ===
+								'code'
+									? 'bg-background text-foreground shadow-sm'
+									: 'text-muted-foreground hover:text-foreground'}"
+							>
+								<Code class="h-3.5 w-3.5" />
+								Code
+							</button>
+							<button
+								type="button"
+								onclick={() => (editorMode = 'text')}
+								class="flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors {editorMode ===
+								'text'
+									? 'bg-background text-foreground shadow-sm'
+									: 'text-muted-foreground hover:text-foreground'}"
+							>
+								<FileText class="h-3.5 w-3.5" />
+								Text
+							</button>
+						</div>
+						<p class="text-muted-foreground text-xs">{remainingSize()} remaining</p>
+					</div>
+
+					<!-- Editor area -->
+					{#if editorMode === 'code'}
+						<div class="h-[600px] overflow-hidden rounded-lg border">
+							<MonacoEditor bind:value={content} />
+						</div>
+					{:else}
+						<div class="carta-wrapper h-[600px] overflow-hidden rounded-lg border">
+							<MarkdownEditor
+								{carta}
+								bind:value={content}
+								mode="tabs"
+								theme="github"
+								placeholder="Write your text or markdown here..."
+							/>
+						</div>
+					{/if}
+				</div>
+
+				<!-- Options -->
+				<div class="grid gap-4 sm:grid-cols-2">
+					<div class="bg-card space-y-4 rounded-lg border p-4">
+						<div class="space-y-2">
+							<span class="text-sm font-medium">Expiration</span>
+							<Select.Root type="single" bind:value={expiration}>
+								<Select.Trigger class="w-full">{expirationTrigger}</Select.Trigger>
+								<Select.Content>
+									{#each expirationOptions as option}
+										<Select.Item value={option.value} label={option.label}
+											>{option.label}</Select.Item
+										>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+							{#if expiration === ''}
+								<p class="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+									<AlertTriangle class="mt-0.5 h-3 w-3 shrink-0" />
+									<span
+										>Stored indefinitely. Only deletable via deletion URL{burnOnView
+											? ' or burn-after-reading'
+											: ''}.</span
+									>
+								</p>
+							{/if}
+						</div>
+
+						<div class="flex items-center justify-between">
+							<div>
+								<Tooltip.Root>
+									<Tooltip.Trigger
+										class="cursor-help text-sm font-medium underline decoration-dotted underline-offset-4"
+										>Burn after reading</Tooltip.Trigger
+									>
+									<Tooltip.Content class="max-w-xs"
+										>Server verifies key possession before releasing ciphertext, then deletes
+										atomically.</Tooltip.Content
+									>
+								</Tooltip.Root>
+								<p class="text-muted-foreground text-xs">Delete after first view</p>
+							</div>
+							<Switch bind:checked={burnOnView} />
+						</div>
+
+						<div class="flex items-center justify-between">
+							<div>
+								<Tooltip.Root>
+									<Tooltip.Trigger
+										class="cursor-help text-sm font-medium underline decoration-dotted underline-offset-4"
+										>Quantum-resistant</Tooltip.Trigger
+									>
+									<Tooltip.Content class="max-w-xs"
+										>Adds ML-KEM-1024 on top of X25519. Safe against future quantum computers, but
+										URLs grow to ~4.5k chars.</Tooltip.Content
+									>
+								</Tooltip.Root>
+								<p class="text-muted-foreground text-xs">Longer URLs (~4.5k chars)</p>
+							</div>
+							<Switch bind:checked={useQuantum} />
+						</div>
+					</div>
+
+					<div class="bg-card space-y-4 rounded-lg border p-4">
+						<Button type="submit" disabled={!isValid || isLoading} class="w-full">
+							{#if isLoading}
+								<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+								Creating...
+							{:else}
+								Create paste
+							{/if}
+						</Button>
+
+						{#if generatedUrl}
+							<div class="space-y-4">
+								<!-- Share URL -->
+								<div class="space-y-1.5">
+									<div class="flex items-center justify-between">
+										<span class="text-muted-foreground text-xs font-medium">Decryption URL</span>
+										<span class="text-muted-foreground/60 text-xs">share this</span>
+									</div>
+									<div class="flex gap-2">
+										<input
+											type="text"
+											readonly
+											value={generatedUrl}
+											class="bg-muted/50 h-9 flex-1 truncate rounded-md border px-3 text-sm"
+										/>
+										<Button
+											type="button"
+											variant="outline"
+											size="icon"
+											class="h-9 w-9 shrink-0"
+											onclick={() => copyUrl(generatedUrl, 'url')}
+										>
+											{#if copiedUrl}
+												<Check class="text-primary h-4 w-4" />
+											{:else}
+												<Copy class="h-4 w-4" />
+											{/if}
+										</Button>
+									</div>
+									<p class="text-muted-foreground text-xs">
+										Contains the key. Lose it = lose access forever.
+									</p>
+								</div>
+
+								<!-- Delete URL -->
+								<div class="space-y-1.5">
+									<div class="flex items-center justify-between">
+										<span class="text-muted-foreground text-xs font-medium">Deletion URL</span>
+										<span class="text-xs text-amber-600 dark:text-amber-400">keep private</span>
+									</div>
+									<div class="flex gap-2">
+										<input
+											type="text"
+											readonly
+											value={generatedBurnUrl}
+											class="bg-muted/50 h-9 flex-1 truncate rounded-md border px-3 text-sm"
+										/>
+										<Button
+											type="button"
+											variant="outline"
+											size="icon"
+											class="h-9 w-9 shrink-0"
+											onclick={() => copyUrl(generatedBurnUrl, 'burn')}
+										>
+											{#if copiedBurnUrl}
+												<Check class="text-primary h-4 w-4" />
+											{:else}
+												<Copy class="h-4 w-4" />
+											{/if}
+										</Button>
+									</div>
+									<p class="text-muted-foreground text-xs">
+										Allows permanent deletion. Cannot be recovered.
+									</p>
+								</div>
+							</div>
+						{:else}
+							<p class="text-muted-foreground py-4 text-center text-xs">
+								You'll get two URLs: one to share, one to delete.
 							</p>
 						{/if}
 					</div>
-
-					<div class="flex items-center justify-between">
-						<div>
-							<Tooltip.Root>
-								<Tooltip.Trigger class="text-sm font-medium underline decoration-dotted underline-offset-4 cursor-help">Burn after reading</Tooltip.Trigger>
-								<Tooltip.Content class="max-w-xs">Server verifies key possession before releasing ciphertext, then deletes atomically.</Tooltip.Content>
-							</Tooltip.Root>
-							<p class="text-xs text-muted-foreground">Delete after first view</p>
-						</div>
-						<Switch bind:checked={burnOnView} />
-					</div>
-
-					<div class="flex items-center justify-between">
-						<div>
-							<Tooltip.Root>
-								<Tooltip.Trigger class="text-sm font-medium underline decoration-dotted underline-offset-4 cursor-help">Quantum-resistant</Tooltip.Trigger>
-								<Tooltip.Content class="max-w-xs">Adds ML-KEM-1024 on top of X25519. Safe against future quantum computers, but URLs grow to ~4.5k chars.</Tooltip.Content>
-							</Tooltip.Root>
-							<p class="text-xs text-muted-foreground">Longer URLs (~4.5k chars)</p>
-						</div>
-						<Switch bind:checked={useQuantum} />
-					</div>
 				</div>
-
-				<div class="space-y-4 p-4 rounded-lg border bg-card">
-					<Button type="submit" disabled={!isValid || isLoading} class="w-full">
-						{#if isLoading}
-							<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-							Creating...
-						{:else}
-							Create paste
-						{/if}
-					</Button>
-
-					{#if generatedUrl}
-						<div class="space-y-4">
-							<!-- Share URL -->
-							<div class="space-y-1.5">
-								<div class="flex items-center justify-between">
-									<span class="text-xs font-medium text-muted-foreground">Decryption URL</span>
-									<span class="text-xs text-muted-foreground/60">share this</span>
-								</div>
-								<div class="flex gap-2">
-									<input
-										type="text"
-										readonly
-										value={generatedUrl}
-										class="flex-1 h-9 px-3 text-sm rounded-md border bg-muted/50 truncate"
-									/>
-									<Button
-										type="button"
-										variant="outline"
-										size="icon"
-										class="h-9 w-9 shrink-0"
-										onclick={() => copyUrl(generatedUrl, 'url')}
-									>
-										{#if copiedUrl}
-											<Check class="h-4 w-4 text-primary" />
-										{:else}
-											<Copy class="h-4 w-4" />
-										{/if}
-									</Button>
-								</div>
-								<p class="text-xs text-muted-foreground">Contains the key. Lose it = lose access forever.</p>
-							</div>
-
-							<!-- Delete URL -->
-							<div class="space-y-1.5">
-								<div class="flex items-center justify-between">
-									<span class="text-xs font-medium text-muted-foreground">Deletion URL</span>
-									<span class="text-xs text-amber-600 dark:text-amber-400">keep private</span>
-								</div>
-								<div class="flex gap-2">
-									<input
-										type="text"
-										readonly
-										value={generatedBurnUrl}
-										class="flex-1 h-9 px-3 text-sm rounded-md border bg-muted/50 truncate"
-									/>
-									<Button
-										type="button"
-										variant="outline"
-										size="icon"
-										class="h-9 w-9 shrink-0"
-										onclick={() => copyUrl(generatedBurnUrl, 'burn')}
-									>
-										{#if copiedBurnUrl}
-											<Check class="h-4 w-4 text-primary" />
-										{:else}
-											<Copy class="h-4 w-4" />
-										{/if}
-									</Button>
-								</div>
-								<p class="text-xs text-muted-foreground">Allows permanent deletion. Cannot be recovered.</p>
-							</div>
-						</div>
-					{:else}
-						<p class="text-xs text-muted-foreground text-center py-4">
-							You'll get two URLs: one to share, one to delete.
-						</p>
-					{/if}
-				</div>
-			</div>
-		</form>
+			</form>
+		</div>
 	</div>
-</div>
 </Tooltip.Provider>
 
 <style>

@@ -31,11 +31,11 @@ Pastes can auto-expire after a set time or self-destruct after a single view. No
 
 ## Security
 
-| Layer | Algorithm | Purpose |
-|-------|-----------|---------|
-| Key Exchange | X25519 | Classical ECDH |
-| Key Exchange | ML-KEM-1024 | Post-quantum KEM (optional) |
-| Symmetric | XChaCha20-Poly1305 | Authenticated encryption |
+| Layer        | Algorithm          | Purpose                     |
+| ------------ | ------------------ | --------------------------- |
+| Key Exchange | X25519             | Classical ECDH              |
+| Key Exchange | ML-KEM-1024        | Post-quantum KEM (optional) |
+| Symmetric    | XChaCha20-Poly1305 | Authenticated encryption    |
 
 The encryption key is derived client-side and stored only in the URL fragment, which is never sent to the server. Even with full database access, pastes cannot be decrypted without the URL.
 
