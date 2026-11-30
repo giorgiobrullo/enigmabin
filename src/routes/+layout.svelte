@@ -10,10 +10,33 @@
 	import { MetaTags } from 'svelte-meta-tags';
 	import LogoLock from '#lib/components/custom-ui/logo-lock.svelte';
 	import { setupAnalytics } from '#lib/analytics.js';
+	import { onNavigate } from '$app/navigation';
+	import { prefersReducedMotion } from '#lib/util/cipher.ts';
 
 	let { children } = $props();
 
 	setupAnalytics();
+
+	// Page transitions: cross-fade the content while the header stays put (see app.css).
+	// Browsers without the View Transitions API just navigate normally.
+	onNavigate((navigation) => {
+		if (!document.startViewTransition || prefersReducedMotion()) return;
+		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
+
+	// Fade between light and dark instead of snapping
+	function switchTheme() {
+		if (!document.startViewTransition || prefersReducedMotion()) return toggleMode();
+		document.documentElement.dataset.themeSwitch = '';
+		const t = document.startViewTransition(() => toggleMode());
+		t.finished.finally(() => delete document.documentElement.dataset.themeSwitch);
+	}
 
 	const defaultMeta = {
 		title: 'EnigmaBin',
@@ -56,7 +79,7 @@
 	defer
 >
 	<header
-		class="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-50 border-b backdrop-blur"
+		class="site-header bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-50 border-b backdrop-blur"
 	>
 		<div class="container flex h-14 items-center justify-between">
 			<a href="/" class="flex items-center gap-2 text-lg font-semibold tracking-tight">
@@ -66,23 +89,23 @@
 			<nav class="flex items-center gap-1">
 				<a
 					href="/about"
-					class="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm transition-colors"
+					class="text-muted-foreground hover:text-foreground px-1.5 py-1.5 text-sm transition-colors sm:px-3"
 				>
 					About
 				</a>
 				<a
 					href="/faq"
-					class="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm transition-colors"
+					class="text-muted-foreground hover:text-foreground px-1.5 py-1.5 text-sm transition-colors sm:px-3"
 				>
 					FAQ
 				</a>
 				<a
 					href="/new"
-					class="bg-primary text-primary-foreground hover:bg-primary/90 ml-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+					class="bg-primary text-primary-foreground hover:bg-primary/90 ml-1 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors sm:ml-2"
 				>
-					New Paste
+					New<span class="max-[379px]:sr-only"> Paste</span>
 				</a>
-				<Button onclick={toggleMode} variant="ghost" size="icon" class="ml-1 h-8 w-8">
+				<Button onclick={switchTheme} variant="ghost" size="icon" class="h-8 w-8 sm:ml-1">
 					<Sun class="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
 					<Moon
 						class="absolute h-4 w-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"

@@ -127,3 +127,53 @@
 	--os-handle-bg-hover: hsl(220 15% 45%);
 	--os-handle-bg-active: hsl(220 15% 55%);
 }
+
+/* Page transitions (View Transitions API, started in +layout.svelte) */
+.site-header {
+	view-transition-name: site-header;
+}
+
+::view-transition-old(root) {
+	animation: 140ms ease-in both vt-out;
+}
+::view-transition-new(root) {
+	animation: 260ms cubic-bezier(0.2, 0.7, 0.2, 1) 40ms both vt-in;
+}
+/* The header keeps its place; only swap its contents without movement */
+::view-transition-group(site-header) {
+	animation: none;
+}
+
+/* Light/dark switch: a plain cross-fade, no movement */
+:root[data-theme-switch]::view-transition-old(root),
+:root[data-theme-switch]::view-transition-new(root) {
+	animation: 260ms ease both vt-fade;
+}
+:root[data-theme-switch]::view-transition-old(root) {
+	animation-direction: reverse;
+}
+
+@keyframes vt-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+@keyframes vt-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

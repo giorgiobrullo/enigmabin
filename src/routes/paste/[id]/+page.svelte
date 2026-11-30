@@ -2,6 +2,15 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { logo } from '#lib/util/logo-state.svelte.ts';
 	import MonacoEditor from '#lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
+	import type { EditorApi, EditorSnapshot } from '#lib/components/custom-ui/monaco-editor/types.ts';
+	import CipherOverlay from '#lib/components/custom-ui/cipher-overlay.svelte';
+	import {
+		noiseLike,
+		randomGlyph,
+		scrambleLines,
+		prefersReducedMotion,
+		wait
+	} from '#lib/util/cipher.ts';
 	import { decrypt } from '#lib/util/decryption.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Copy, Check } from '@lucide/svelte';
@@ -17,9 +26,47 @@
 	let copied = $state(false);
 	let burned = $state(false);
 
-	// Header padlock mirrors the paste: opens on successful decryption, shakes on failure
+	// Decryption reveal: random glyphs resolve into the (already decrypted) text, drawn
+	// over the editor at its exact line positions, then hand off to the editor itself.
+	// Purely visual and only starts after decryption (and any burn) has finished.
+	let revealing = $state(false);
+	let overlay = $state<{
+		snapshot: EditorSnapshot | null;
+		lines: string[];
+		tone: 'plain' | 'cipher';
+		fading: boolean;
+	} | null>(null);
+
+	async function reveal(api: EditorApi) {
+		if (!revealing || !overlay) return;
+		// Monaco lays out on the next frames; measure once it has
+		await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+		const snapshot = api.snapshot();
+		const text = snapshot.lines.map((l) => l.text);
+		overlay.snapshot = snapshot;
+		overlay.lines = text.map(noiseLike);
+		requestAnimationFrame(() => overlay && (overlay.tone = 'plain'));
+		await scrambleLines({
+			from: overlay.lines,
+			to: text,
+			duration: 800,
+			onFrame: (lines) => overlay && (overlay.lines = lines)
+		});
+		revealing = false;
+		if (!overlay) return;
+		overlay.fading = true;
+		await wait(280);
+		overlay = null;
+	}
+
+	// Placeholder noise while the ciphertext is fetched and decrypted (random glyphs only)
+	const loadingNoise = Array.from({ length: 14 }, (_, i) =>
+		Array.from({ length: 18 + ((i * 37) % 60) }, randomGlyph).join('')
+	);
+
+	// Header padlock mirrors the paste: opens once the text has been revealed, shakes on failure
 	$effect(() => {
-		if (loading) return;
+		if (loading || revealing) return;
 		logo.state = decryptedContent && !error ? 'unlocked' : 'denied';
 	});
 	onDestroy(() => (logo.state = 'locked'));
@@ -76,7 +123,12 @@
 		if (!data.id) return;
 
 		try {
-			decryptedContent = await decrypt(encrypted, decryptionKey);
+			const content = await decrypt(encrypted, decryptionKey);
+			if (!prefersReducedMotion()) {
+				revealing = true;
+				overlay = { snapshot: null, lines: [], tone: 'cipher', fading: false };
+			}
+			decryptedContent = content;
 			error = null;
 
 			// Legacy burn-on-read (for pastes without burnKey stored)
@@ -142,8 +194,18 @@
 <div class="container py-8 md:py-12">
 	<div class="mx-auto max-w-4xl">
 		{#if loading}
-			<div class="bg-muted/20 flex h-[400px] items-center justify-center rounded-lg border">
-				<p class="text-muted-foreground">Decrypting...</p>
+			<div class="space-y-4">
+				<div class="flex h-9 items-center">
+					<p class="text-muted-foreground text-sm">Decrypting in your browser…</p>
+				</div>
+				<div
+					class="bg-card text-primary/40 relative h-[500px] overflow-hidden rounded-lg border py-3.5 pl-12 font-mono text-[13px] leading-[21px] motion-safe:animate-pulse"
+					aria-hidden="true"
+				>
+					{#each loadingNoise as line, i (i)}
+						<div class="whitespace-pre">{line}</div>
+					{/each}
+				</div>
 			</div>
 		{:else if error}
 			<div
@@ -169,8 +231,20 @@
 					</Button>
 				</div>
 
-				<div class="h-[500px] overflow-hidden rounded-lg border">
-					<MonacoEditor value={decryptedContent.content} readOnly={true} />
+				<div class="relative h-[500px] overflow-hidden rounded-lg border">
+					<MonacoEditor
+						value={decryptedContent.content}
+						readOnly={true}
+						onready={(api) => reveal(api)}
+					/>
+					{#if overlay}
+						<CipherOverlay
+							snapshot={overlay.snapshot}
+							lines={overlay.lines}
+							tone={overlay.tone}
+							fading={overlay.fading}
+						/>
+					{/if}
 				</div>
 
 				<div

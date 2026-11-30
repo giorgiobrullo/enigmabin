@@ -5,6 +5,7 @@
 	import { encrypt, type EncryptedData } from '#lib/util/encryption.ts';
 	import { decrypt } from '#lib/util/decryption.ts';
 	import { MetaTags } from 'svelte-meta-tags';
+	import CipherText from '#lib/components/custom-ui/cipher-text.svelte';
 
 	// Word list for generating random content
 	const words = [
@@ -241,7 +242,7 @@
 					<div
 						class="bg-card text-muted-foreground max-h-[80px] overflow-hidden rounded-lg border p-4 font-mono text-xs break-all"
 					>
-						{truncate(result.encrypted.content, 200)}
+						<CipherText value={truncate(result.encrypted.content, 200)} duration={700} />
 					</div>
 				</div>
 
@@ -288,7 +289,11 @@
 							Decryption key
 						</div>
 						<div class="bg-card overflow-hidden rounded-lg border p-4 font-mono text-xs">
-							<div class="text-primary break-all">{truncate(result.decryptionKey, 64)}</div>
+							<CipherText
+								class="text-primary block break-all"
+								value={truncate(result.decryptionKey, 64)}
+								duration={650}
+							/>
 							<div class="mt-3 flex items-center justify-between">
 								<span class="text-muted-foreground/60">
 									{result.decryptionKey.length} chars ({quantumMode ? '~4.3KB' : '88B'} decoded)
@@ -345,9 +350,11 @@
 					<div class="bg-card overflow-hidden rounded-lg border p-4 font-mono text-sm">
 						<span class="text-muted-foreground">enigmabin.com/p/</span><span class="text-foreground"
 							>demo</span
-						><span class="text-muted-foreground">#</span><span class="text-primary"
-							>{truncate(result.decryptionKey, 20)}</span
-						>
+						><span class="text-muted-foreground">#</span><CipherText
+							class="text-primary"
+							value={truncate(result.decryptionKey, 20)}
+							duration={500}
+						/>
 					</div>
 				</div>
 			{:else if isEncrypting}

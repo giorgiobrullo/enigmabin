@@ -1,5 +1,15 @@
 <script lang="ts">
 	import MonacoEditor from '#lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
+	import type { EditorApi, EditorSnapshot } from '#lib/components/custom-ui/monaco-editor/types.ts';
+	import CipherOverlay from '#lib/components/custom-ui/cipher-overlay.svelte';
+	import {
+		noiseLike,
+		scrambleLines,
+		prefersReducedMotion,
+		motionMs,
+		wait
+	} from '#lib/util/cipher.ts';
+	import { slide, scale } from 'svelte/transition';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Select from '#lib/components/ui/select/index.ts';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
@@ -39,6 +49,70 @@
 	let copiedUrl = $state(false);
 	let copiedBurnUrl = $state(false);
 
+	// What the URL fields show while their value resolves out of noise
+	let shownUrl = $state('');
+	let shownBurnUrl = $state('');
+
+	// Encryption moment: the visible editor text scrambles into noise in place
+	let editorApi: EditorApi | null = null;
+	let overlay = $state<{
+		snapshot: EditorSnapshot;
+		lines: string[];
+		tone: 'plain' | 'cipher';
+		fading: boolean;
+	} | null>(null);
+
+	async function playEncrypt(): Promise<(ok: boolean) => Promise<void>> {
+		const done = async () => {};
+		if (editorMode !== 'code' || !editorApi || prefersReducedMotion()) return done;
+		const snapshot = editorApi.snapshot();
+		const text = snapshot.lines.map((l) => l.text);
+		if (!text.some((l) => l.trim())) return done;
+
+		overlay = { snapshot, lines: text, tone: 'plain', fading: false };
+		// Next frame: tint towards the accent while the characters scramble
+		requestAnimationFrame(() => overlay && (overlay.tone = 'cipher'));
+		await scrambleLines({
+			from: text,
+			to: text.map(noiseLike),
+			duration: 750,
+			onFrame: (lines) => overlay && (overlay.lines = lines)
+		});
+
+		// Called once the paste exists (or failed): let the noise go and show the editor again
+		return async (ok: boolean) => {
+			if (!overlay) return;
+			if (!ok) {
+				overlay.tone = 'plain';
+				await scrambleLines({
+					from: overlay.lines,
+					to: text,
+					duration: 400,
+					onFrame: (lines) => overlay && (overlay.lines = lines)
+				});
+			} else {
+				await wait(250);
+			}
+			overlay.fading = true;
+			await wait(300);
+			overlay = null;
+		};
+	}
+
+	function resolveUrls() {
+		for (const [target, set] of [
+			[generatedUrl, (v: string) => (shownUrl = v)],
+			[generatedBurnUrl, (v: string) => (shownBurnUrl = v)]
+		] as const) {
+			scrambleLines({
+				from: [noiseLike(target)],
+				to: [target],
+				duration: 650,
+				onFrame: ([l]) => set(l ?? '')
+			});
+		}
+	}
+
 	const expirationOptions = [
 		{ value: '1h', label: '1 hour' },
 		{ value: '1d', label: '1 day' },
@@ -54,6 +128,9 @@
 	async function handleSubmit() {
 		if (isLoading) return;
 		isLoading = true;
+		// Runs alongside the real work below; it never holds up the request
+		const encryptAnimation = playEncrypt();
+		let created = false;
 
 		try {
 			const initResponse = await fetch('/api/paste/init', { method: 'POST' });
@@ -82,10 +159,16 @@
 			const { url } = await response.json();
 			generatedUrl = `${window.location.origin}${url}#${decryptionKey}`;
 			generatedBurnUrl = `${window.location.origin}${url}/delete#${burnToken}`;
+			created = true;
+			// Let the scramble finish before the links appear, so the two read as one moment
+			const finish = await encryptAnimation;
+			resolveUrls();
+			finish(true);
 			toast.success('Paste created');
 		} catch (error) {
 			console.error('Failed to create paste:', error);
 			toast.error('Failed to create paste');
+			if (!created) (await encryptAnimation)(false);
 		} finally {
 			isLoading = false;
 		}
@@ -177,8 +260,20 @@
 
 					<!-- Editor area -->
 					{#if editorMode === 'code'}
-						<div class="h-[600px] overflow-hidden rounded-lg border">
-							<MonacoEditor bind:value={content} />
+						<div class="relative h-[600px] overflow-hidden rounded-lg border">
+							<MonacoEditor
+								bind:value={content}
+								placeholder="Paste or type here. It's encrypted before it leaves your browser."
+								onready={(api) => (editorApi = api)}
+							/>
+							{#if overlay}
+								<CipherOverlay
+									snapshot={overlay.snapshot}
+									lines={overlay.lines}
+									tone={overlay.tone}
+									fading={overlay.fading}
+								/>
+							{/if}
 						</div>
 					{:else}
 						<div class="carta-wrapper h-[600px] overflow-hidden rounded-lg border">
@@ -266,7 +361,7 @@
 						</Button>
 
 						{#if generatedUrl}
-							<div class="space-y-4">
+							<div class="space-y-4" transition:slide={{ duration: motionMs(260) }}>
 								<!-- Share URL -->
 								<div class="space-y-1.5">
 									<div class="flex items-center justify-between">
@@ -277,7 +372,7 @@
 										<input
 											type="text"
 											readonly
-											value={generatedUrl}
+											value={shownUrl || generatedUrl}
 											class="bg-muted/50 h-9 flex-1 truncate rounded-md border px-3 text-sm"
 										/>
 										<Button
@@ -287,11 +382,15 @@
 											class="h-9 w-9 shrink-0"
 											onclick={() => copyUrl(generatedUrl, 'url')}
 										>
-											{#if copiedUrl}
-												<Check class="text-primary h-4 w-4" />
-											{:else}
-												<Copy class="h-4 w-4" />
-											{/if}
+											{#key copiedUrl}
+												<span class="flex" in:scale={{ duration: motionMs(180), start: 0.6 }}>
+													{#if copiedUrl}
+														<Check class="text-primary h-4 w-4" />
+													{:else}
+														<Copy class="h-4 w-4" />
+													{/if}
+												</span>
+											{/key}
 										</Button>
 									</div>
 									<p class="text-muted-foreground text-xs">
@@ -309,7 +408,7 @@
 										<input
 											type="text"
 											readonly
-											value={generatedBurnUrl}
+											value={shownBurnUrl || generatedBurnUrl}
 											class="bg-muted/50 h-9 flex-1 truncate rounded-md border px-3 text-sm"
 										/>
 										<Button
@@ -319,11 +418,15 @@
 											class="h-9 w-9 shrink-0"
 											onclick={() => copyUrl(generatedBurnUrl, 'burn')}
 										>
-											{#if copiedBurnUrl}
-												<Check class="text-primary h-4 w-4" />
-											{:else}
-												<Copy class="h-4 w-4" />
-											{/if}
+											{#key copiedBurnUrl}
+												<span class="flex" in:scale={{ duration: motionMs(180), start: 0.6 }}>
+													{#if copiedBurnUrl}
+														<Check class="text-primary h-4 w-4" />
+													{:else}
+														<Copy class="h-4 w-4" />
+													{/if}
+												</span>
+											{/key}
 										</Button>
 									</div>
 									<p class="text-muted-foreground text-xs">
