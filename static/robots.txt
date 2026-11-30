@@ -5,6 +5,6 @@ Allow: /faq
 Allow: /new
 
 # Disallow paste pages - they contain encrypted user content
-Disallow: /p/
+Disallow: /paste/
 
 Sitemap: https://enigmabin.com/sitemap.xml
