@@ -1,5 +1,6 @@
 import { MlKem1024 } from 'mlkem';
 import _sodium from 'libsodium-wrappers';
+import { hashBurnKey } from './burn-key';
 
 export interface EncryptedData {
     content: string;        // The actual encrypted message
@@ -22,7 +23,7 @@ export async function encrypt(
 ): Promise<{
     encrypted: EncryptedData;
     decryptionKey: string;
-    burnKey?: string;  // Public key for verified burn-on-read
+    burnKey?: string;  // Hash of the X25519 public key for verified burn-on-read
 }> {
     await _sodium.ready;
     const sodium = _sodium;
@@ -91,8 +92,8 @@ export async function encrypt(
                     ...(publicKey2 as Uint8Array)     // Classical public key (needed for unsealing)
                 ])
             ),
-            // X25519 public key for verified burn-on-read (only included if burn token provided)
-            burnKey: burnToken ? sodium.to_base64(publicKey2 as Uint8Array) : undefined
+            // Hash of the X25519 public key for verified burn-on-read (only if burn token provided)
+            burnKey: burnToken ? await hashBurnKey(sodium.to_base64(publicKey2 as Uint8Array)) : undefined
         };
     } else {
         // Classical-only encryption mode using X25519
@@ -136,8 +137,8 @@ export async function encrypt(
                     ...(publicKey as Uint8Array)      // Public key for unsealing
                 ])
             ),
-            // X25519 public key for verified burn-on-read (only included if burn token provided)
-            burnKey: burnToken ? sodium.to_base64(publicKey as Uint8Array) : undefined
+            // Hash of the X25519 public key for verified burn-on-read (only if burn token provided)
+            burnKey: burnToken ? await hashBurnKey(sodium.to_base64(publicKey as Uint8Array)) : undefined
         };
     }
 }

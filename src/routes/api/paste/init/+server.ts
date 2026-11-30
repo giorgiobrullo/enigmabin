@@ -3,6 +3,7 @@ import _sodium from 'libsodium-wrappers';
 import { createHash } from 'crypto';
 import type { RequestHandler } from './$types';
 import { prisma } from '$lib/util/db';
+import { PLACEHOLDER_TTL_MS } from '$lib/server/validation';
 
 /**
  * Hash a token using SHA-256.
@@ -22,7 +23,10 @@ export const POST: RequestHandler = async () => {
     await prisma.paste.create({
         data: {
             id: pasteId,
-            burnToken: hashToken(burnToken)  // Store hash, not raw token
+            burnToken: hashToken(burnToken),  // Store hash, not raw token
+            // Placeholder expiry: if content never arrives, the cleanup job removes the row.
+            // The real expiry is set when the content is uploaded.
+            expiresAt: new Date(Date.now() + PLACEHOLDER_TTL_MS)
         }
     });
 

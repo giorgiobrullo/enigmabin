@@ -2,6 +2,8 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { prisma } from '$lib/util/db';
 import { timingSafeEqual } from 'crypto';
+import { verifyPasteSchema } from '$lib/server/validation';
+import { hashBurnKey } from '$lib/util/burn-key';
 
 /**
  * Constant-time string comparison to prevent timing attacks.
@@ -26,16 +28,18 @@ function safeCompare(a: string, b: string): boolean {
  * 1. Only someone with the full URL can trigger the burn
  * 2. The ciphertext is only released after verification
  * 3. The paste is deleted server-side (can't be skipped)
+ * 4. Concurrent requests can't both receive the ciphertext
  */
 export const POST: RequestHandler = async ({ request }) => {
-    const { id, burnKey } = await request.json();
-
-    if (!id || !burnKey) {
-        throw error(400, 'Missing id or burnKey');
+    const parsed = verifyPasteSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+        throw error(400, 'Missing or invalid id or burnKey');
     }
+    const { id, burnKey } = parsed.data;
 
     const paste = await prisma.paste.findUnique({
-        where: { id }
+        where: { id },
+        select: { burnKey: true, expiresAt: true }
     });
 
     if (!paste) {
@@ -44,26 +48,37 @@ export const POST: RequestHandler = async ({ request }) => {
 
     // Check if paste has expired
     if (paste.expiresAt && paste.expiresAt < new Date()) {
-        await prisma.paste.delete({
-            where: { id }
-        });
+        await prisma.paste.deleteMany({ where: { id } });
         throw error(404, 'Paste not found');
     }
 
-    // Verify the public key matches (constant-time comparison)
-    if (!paste.burnKey || !safeCompare(paste.burnKey, burnKey)) {
+    // New pastes store a hash of the public key; pastes created before that store it raw.
+    // (Matching the stored hash directly only helps someone who already has the DB row.)
+    const matches =
+        !!paste.burnKey &&
+        (safeCompare(paste.burnKey, await hashBurnKey(burnKey)) || safeCompare(paste.burnKey, burnKey));
+    if (!matches) {
         throw error(403, 'Invalid key');
     }
 
-    // Atomically return ciphertext and delete
-    const encrypted = paste.encrypted;
+    // Delete and read in one statement: the ciphertext comes from the deleted row, so only
+    // the request that actually performed the delete ever receives it.
+    let deleted;
+    try {
+        deleted = await prisma.paste.delete({ where: { id, burnKey: paste.burnKey } });
+    } catch (e) {
+        if ((e as { code?: string })?.code === 'P2025') {
+            throw error(404, 'Paste not found');  // Another request burned it first
+        }
+        throw e;
+    }
 
-    await prisma.paste.delete({
-        where: { id }
-    });
+    if (!deleted.encrypted) {
+        throw error(404, 'Paste not found');
+    }
 
     return json({
-        encrypted,
+        encrypted: deleted.encrypted,
         burned: true
     });
 };

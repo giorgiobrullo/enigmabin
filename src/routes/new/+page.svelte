@@ -12,6 +12,7 @@
 	import { slash } from '@cartamd/plugin-slash';
 	import { code } from '@cartamd/plugin-code';
 	import { MetaTags } from 'svelte-meta-tags';
+	import DOMPurify from 'dompurify';
 	import 'carta-md/default.css';
 	import '@cartamd/plugin-emoji/default.css';
 	import '@cartamd/plugin-slash/default.css';
@@ -19,11 +20,14 @@
 	import '$lib/styles/carta-github.scss';
 
 	const carta = new Carta({
-		sanitizer: false,
+		// The preview renders raw HTML from the markdown, so it must be sanitized
+		sanitizer: (html: string) => DOMPurify.sanitize(html),
 		extensions: [emoji(), slash(), code()]
 	});
 
 	const MAX_CHARS = 2000000;
+	// Server limit on the base64 ciphertext (see src/lib/server/validation.ts)
+	const MAX_ENCRYPTED_CONTENT = 2000000;
 	let content = $state('');
 	let editorMode = $state<'code' | 'text'>('code');
 	let expiration = $state('7d');
@@ -53,6 +57,7 @@
 
 		try {
 			const initResponse = await fetch('/api/paste/init', { method: 'POST' });
+			if (!initResponse.ok) throw new Error(`Init failed (${initResponse.status})`);
 			const { pasteId, burnToken } = await initResponse.json();
 
 			const { encrypted, decryptionKey, burnKey } = await encrypt(
@@ -61,11 +66,18 @@
 				useQuantum
 			);
 
+			// Multi-byte characters and JSON escaping make the ciphertext larger than the text
+			if (encrypted.content.length > MAX_ENCRYPTED_CONTENT) {
+				toast.error('Paste is too large once encrypted. Try trimming it.');
+				return;
+			}
+
 			const response = await fetch('/api/paste', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ id: pasteId, encrypted, expiration, burnToken, burnKey })
+				body: JSON.stringify({ id: pasteId, encrypted, expiration, burnKey })
 			});
+			if (!response.ok) throw new Error(`Upload failed (${response.status})`);
 
 			const { url } = await response.json();
 			generatedUrl = `${window.location.origin}${url}#${decryptionKey}`;

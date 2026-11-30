@@ -5,6 +5,18 @@
 		<link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- Apply the saved/system color mode before first paint. Inline here (not via
+		     mode-watcher's injected script) so it can carry the CSP nonce. -->
+		<script nonce="%sveltekit.nonce%">
+			(function () {
+				try {
+					var mode = localStorage.getItem('mode-watcher-mode') || 'system';
+					var light = mode === 'light' || (mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+					document.documentElement.classList.toggle('dark', !light);
+					document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+				} catch (e) {}
+			})();
+		</script>
 		<title>EnigmaBin - Secure Code Sharing</title>
 		
 		<!-- Default SEO -->

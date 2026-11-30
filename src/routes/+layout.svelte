@@ -65,7 +65,7 @@
 		</div>
 	</header>
 
-	<ModeWatcher />
+	<ModeWatcher disableHeadScriptInjection />
 	<Toaster />
 
 	<main class="flex-1">
