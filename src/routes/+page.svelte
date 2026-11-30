@@ -242,7 +242,7 @@
 					<div
 						class="bg-card text-muted-foreground max-h-[80px] overflow-hidden rounded-lg border p-4 font-mono text-xs break-all"
 					>
-						<CipherText value={truncate(result.encrypted.content, 200)} duration={700} />
+						<CipherText value={truncate(result.encrypted.content, 200)} duration={400} />
 					</div>
 				</div>
 
@@ -292,7 +292,7 @@
 							<CipherText
 								class="text-primary block break-all"
 								value={truncate(result.decryptionKey, 64)}
-								duration={650}
+								duration={380}
 							/>
 							<div class="mt-3 flex items-center justify-between">
 								<span class="text-muted-foreground/60">
@@ -353,7 +353,7 @@
 						><span class="text-muted-foreground">#</span><CipherText
 							class="text-primary"
 							value={truncate(result.decryptionKey, 20)}
-							duration={500}
+							duration={300}
 						/>
 					</div>
 				</div>

@@ -103,7 +103,7 @@
 					href="/new"
 					class="bg-primary text-primary-foreground hover:bg-primary/90 ml-1 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors sm:ml-2"
 				>
-					New<span class="max-[379px]:sr-only"> Paste</span>
+					New<span class="max-[379px]:sr-only">&nbsp;Paste</span>
 				</a>
 				<Button onclick={switchTheme} variant="ghost" size="icon" class="h-8 w-8 sm:ml-1">
 					<Sun class="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />

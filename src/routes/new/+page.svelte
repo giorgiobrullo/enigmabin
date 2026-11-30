@@ -75,7 +75,7 @@
 		await scrambleLines({
 			from: text,
 			to: text.map(noiseLike),
-			duration: 750,
+			duration: 450,
 			onFrame: (lines) => overlay && (overlay.lines = lines)
 		});
 
@@ -87,11 +87,11 @@
 				await scrambleLines({
 					from: overlay.lines,
 					to: text,
-					duration: 400,
+					duration: 280,
 					onFrame: (lines) => overlay && (overlay.lines = lines)
 				});
 			} else {
-				await wait(250);
+				await wait(120);
 			}
 			overlay.fading = true;
 			await wait(300);
@@ -107,7 +107,7 @@
 			scrambleLines({
 				from: [noiseLike(target)],
 				to: [target],
-				duration: 650,
+				duration: 380,
 				onFrame: ([l]) => set(l ?? '')
 			});
 		}

@@ -3,12 +3,24 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Loader2, Check, AlertTriangle } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
+	import { onMount } from 'svelte';
+	import { noiseLike, scrambleLines } from '#lib/util/cipher.ts';
 
 	let isLoading = $state(false);
 	let error = $state<string | null>(null);
 	let isDeleted = $state(false);
 
 	const burnToken = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+
+	// The paste id resolves out of noise on load and shreds back into noise once deleted
+	const pasteId = page.params.id ?? '';
+	let shownId = $state(pasteId);
+	const scrambleId = (from: string, to: string) =>
+		scrambleLines({ from: [from], to: [to], duration: 350, onFrame: ([l]) => (shownId = l ?? '') });
+
+	onMount(() => {
+		scrambleId(noiseLike(pasteId), pasteId);
+	});
 
 	async function handleDelete() {
 		if (isLoading || !burnToken) return;
@@ -27,6 +39,7 @@
 				throw new Error(data.message || 'Failed to delete');
 			}
 
+			await scrambleId(pasteId, noiseLike(pasteId));
 			isDeleted = true;
 			toast.success('Paste deleted');
 		} catch (e: any) {
@@ -59,6 +72,10 @@
 					<p class="text-muted-foreground text-sm">
 						The paste has been permanently removed from our servers.
 					</p>
+					<code
+						class="bg-muted text-muted-foreground/70 mt-3 inline-block rounded px-1.5 py-0.5 font-mono text-xs line-through"
+						aria-hidden="true">{shownId}</code
+					>
 				</div>
 			</div>
 		{:else}
@@ -67,7 +84,9 @@
 					<h1 class="mb-2 text-lg font-semibold">Delete paste</h1>
 					<p class="text-muted-foreground text-sm">
 						This will permanently delete paste
-						<code class="bg-muted rounded px-1.5 py-0.5 text-xs">{page.params.id}</code>
+						<code class="bg-muted rounded px-1.5 py-0.5 font-mono text-xs"
+							><span aria-hidden="true">{shownId}</span><span class="sr-only">{pasteId}</span></code
+						>
 					</p>
 				</div>
 

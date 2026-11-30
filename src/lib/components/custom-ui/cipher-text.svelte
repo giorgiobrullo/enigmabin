@@ -4,7 +4,7 @@
 
 	let {
 		value,
-		duration = 600,
+		duration = 350,
 		class: className = ''
 	}: { value: string; duration?: number; class?: string } = $props();
 

@@ -49,7 +49,7 @@
 		await scrambleLines({
 			from: overlay.lines,
 			to: text,
-			duration: 800,
+			duration: 450,
 			onFrame: (lines) => overlay && (overlay.lines = lines)
 		});
 		revealing = false;
