@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { logo } from '$lib/util/logo-state.svelte';
 	import MonacoEditor from '$lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
 	import { decrypt } from '$lib/util/decryption';
 	import { Button } from '$lib/components/ui/button';
@@ -15,6 +16,13 @@
 	let loading = $state(true);
 	let copied = $state(false);
 	let burned = $state(false);
+
+	// Header padlock mirrors the paste: opens on successful decryption, shakes on failure
+	$effect(() => {
+		if (loading) return;
+		logo.state = decryptedContent && !error ? 'unlocked' : 'denied';
+	});
+	onDestroy(() => (logo.state = 'locked'));
 
 	async function copyContent() {
 		if (decryptedContent) {

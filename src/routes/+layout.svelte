@@ -8,6 +8,7 @@
 	import { OverlayScrollbarsComponent } from "overlayscrollbars-svelte";
 	import { Toaster } from "$lib/components/ui/sonner/index.js";
 	import { MetaTags } from 'svelte-meta-tags';
+	import LogoLock from '$lib/components/custom-ui/logo-lock.svelte';
 
 	let { children } = $props();
 
@@ -43,7 +44,8 @@
 >
 	<header class="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
 		<div class="container flex h-14 items-center justify-between">
-			<a href="/" class="font-semibold text-lg tracking-tight">
+			<a href="/" class="flex items-center gap-2 font-semibold text-lg tracking-tight">
+				<LogoLock />
 				enigmabin
 			</a>
 			<nav class="flex items-center gap-1">
