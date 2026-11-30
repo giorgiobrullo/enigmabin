@@ -24,7 +24,7 @@
 		<div class="space-y-6 text-muted-foreground">
 			<p>
 				Most pastebins store your content in plain text. The service can read it. Anyone
-				who breaches their servers can read it. Law enforcement can request it.
+				who breaches their servers can read it.
 			</p>
 
 			<p>
