@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { logo } from '$lib/util/logo-state.svelte';
-	import MonacoEditor from '$lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
-	import { decrypt } from '$lib/util/decryption';
-	import { Button } from '$lib/components/ui/button';
+	import { logo } from '#lib/util/logo-state.svelte.ts';
+	import MonacoEditor from '#lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
+	import { decrypt } from '#lib/util/decryption.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Copy, Check } from '@lucide/svelte';
-	import type { EncryptedData, PasteContent } from '$lib/util/encryption';
+	import type { EncryptedData, PasteContent } from '#lib/util/encryption.ts';
 	import { toast } from 'svelte-sonner';
 	import _sodium from 'libsodium-wrappers';
 

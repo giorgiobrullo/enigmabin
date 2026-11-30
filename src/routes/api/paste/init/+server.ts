@@ -1,9 +1,8 @@
-import { json } from '@sveltejs/kit';
 import _sodium from 'libsodium-wrappers';
 import { createHash } from 'crypto';
 import type { RequestHandler } from './$types';
-import { prisma } from '$lib/util/db';
-import { PLACEHOLDER_TTL_MS } from '$lib/server/validation';
+import { prisma } from '#lib/util/db.ts';
+import { PLACEHOLDER_TTL_MS } from '#lib/server/validation.ts';
 
 /**
  * Hash a token using SHA-256.
@@ -30,7 +29,7 @@ export const POST: RequestHandler = async () => {
 		}
 	});
 
-	return json({
+	return Response.json({
 		pasteId,
 		burnToken // Return raw token to client
 	});

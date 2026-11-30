@@ -2,8 +2,8 @@
 	import { ArrowRight, RotateCcw, Copy, Check, ShieldCheck } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { encrypt, type EncryptedData } from '$lib/util/encryption';
-	import { decrypt } from '$lib/util/decryption';
+	import { encrypt, type EncryptedData } from '#lib/util/encryption.ts';
+	import { decrypt } from '#lib/util/decryption.ts';
 	import { MetaTags } from 'svelte-meta-tags';
 
 	// Word list for generating random content

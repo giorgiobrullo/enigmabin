@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { Button } from '$lib/components/ui/button';
+	import { page } from '$app/state';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Loader2, Check, AlertTriangle } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -19,10 +19,7 @@
 			const response = await fetch('/api/paste/delete', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					id: $page.params.id,
-					burnToken
-				})
+				body: JSON.stringify({ id: page.params.id, burnToken })
 			});
 
 			if (!response.ok) {
@@ -69,9 +66,8 @@
 				<div class="text-center">
 					<h1 class="mb-2 text-lg font-semibold">Delete paste</h1>
 					<p class="text-muted-foreground text-sm">
-						This will permanently delete paste <code class="bg-muted rounded px-1.5 py-0.5 text-xs"
-							>{$page.params.id}</code
-						>
+						This will permanently delete paste
+						<code class="bg-muted rounded px-1.5 py-0.5 text-xs">{page.params.id}</code>
 					</p>
 				</div>
 

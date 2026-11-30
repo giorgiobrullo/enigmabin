@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { prisma } from '$lib/util/db';
-import { pasteIdSchema } from '$lib/server/validation';
+import { prisma } from '#lib/util/db.ts';
+import { pasteIdSchema } from '#lib/server/validation.ts';
 export const ssr = false;
 export const csr = true;
 

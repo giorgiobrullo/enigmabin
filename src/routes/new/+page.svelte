@@ -1,11 +1,11 @@
 <script lang="ts">
-	import MonacoEditor from '$lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Select from '$lib/components/ui/select';
-	import * as Tooltip from '$lib/components/ui/tooltip';
-	import { Switch } from '$lib/components/ui/switch';
+	import MonacoEditor from '#lib/components/custom-ui/monaco-editor/monaco-editor.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { Copy, Loader2, Check, AlertTriangle, Code, FileText } from '@lucide/svelte';
-	import { encrypt } from '$lib/util/encryption';
+	import { encrypt } from '#lib/util/encryption.ts';
 	import { toast } from 'svelte-sonner';
 	import { Carta, MarkdownEditor } from 'carta-md';
 	import { emoji } from '@cartamd/plugin-emoji';
@@ -17,7 +17,7 @@
 	import '@cartamd/plugin-emoji/default.css';
 	import '@cartamd/plugin-slash/default.css';
 	import '@cartamd/plugin-code/default.css';
-	import '$lib/styles/carta-github.scss';
+	import '#lib/styles/carta-github.scss';
 
 	const carta = new Carta({
 		// The preview renders raw HTML from the markdown, so it must be sanitized

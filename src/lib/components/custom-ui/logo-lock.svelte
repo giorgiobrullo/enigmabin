@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { logo } from '$lib/util/logo-state.svelte';
+	import { logo } from '#lib/util/logo-state.svelte.ts';
 
 	let svg: SVGSVGElement;
 

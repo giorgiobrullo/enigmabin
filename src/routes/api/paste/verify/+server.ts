@@ -1,9 +1,9 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { prisma } from '$lib/util/db';
+import { prisma } from '#lib/util/db.ts';
 import { timingSafeEqual } from 'crypto';
-import { verifyPasteSchema } from '$lib/server/validation';
-import { hashBurnKey } from '$lib/util/burn-key';
+import { verifyPasteSchema } from '#lib/server/validation.ts';
+import { hashBurnKey } from '#lib/util/burn-key.ts';
 
 /**
  * Constant-time string comparison to prevent timing attacks.
@@ -77,7 +77,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		throw error(404, 'Paste not found');
 	}
 
-	return json({
+	return Response.json({
 		encrypted: deleted.encrypted,
 		burned: true
 	});

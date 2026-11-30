@@ -4,13 +4,16 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { toggleMode } from 'mode-watcher';
 	import { Sun, Moon } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { OverlayScrollbarsComponent } from 'overlayscrollbars-svelte';
-	import { Toaster } from '$lib/components/ui/sonner/index.js';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { MetaTags } from 'svelte-meta-tags';
-	import LogoLock from '$lib/components/custom-ui/logo-lock.svelte';
+	import LogoLock from '#lib/components/custom-ui/logo-lock.svelte';
+	import { setupAnalytics } from '#lib/analytics.js';
 
 	let { children } = $props();
+
+	setupAnalytics();
 
 	const defaultMeta = {
 		title: 'EnigmaBin',

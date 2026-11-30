@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { prisma } from '$lib/util/db';
+import { prisma } from '#lib/util/db.ts';
 import { timingSafeEqual, createHash } from 'crypto';
-import { deletePasteSchema } from '$lib/server/validation';
+import { deletePasteSchema } from '#lib/server/validation.ts';
 
 /**
  * Hash a token using SHA-256 (matches storage format).
@@ -46,5 +46,5 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (count === 0) {
 		throw error(404, 'Paste not found');
 	}
-	return json({ success: true });
+	return Response.json({ success: true });
 };

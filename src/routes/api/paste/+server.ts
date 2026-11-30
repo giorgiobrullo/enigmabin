@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { prisma } from '$lib/util/db';
+import { prisma } from '#lib/util/db.ts';
 import { Prisma } from '../../../../prisma/generated/client';
-import { createPasteSchema, EXPIRATION_HOURS } from '$lib/server/validation';
+import { createPasteSchema, EXPIRATION_HOURS } from '#lib/server/validation.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const body = await request.json().catch(() => null);
@@ -36,5 +36,5 @@ export const POST: RequestHandler = async ({ request }) => {
 		throw error(409, 'Paste not initialised, expired, or already has content');
 	}
 
-	return json({ url: `/paste/${id}` });
+	return Response.json({ url: `/paste/${id}` });
 };

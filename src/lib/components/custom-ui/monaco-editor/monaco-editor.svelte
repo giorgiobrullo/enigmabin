@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import * as monaco from 'monaco-editor';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 
 	// We only need the editor worker for basic functionality
 	import editorWorker from 'monaco-editor/editor/editor.worker?worker';
